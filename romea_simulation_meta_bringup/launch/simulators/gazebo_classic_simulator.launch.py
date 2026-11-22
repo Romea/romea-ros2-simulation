@@ -13,17 +13,18 @@
 # limitations under the License.
 
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, GroupAction, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, GroupAction, OpaqueFunction
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration
 
 from romea_gazebo_world import GazeboWorld
-import romea_gps_meta_bringup.ros_launch as gps
 import romea_simulation_meta_bringup.meta_description as meta_description
 import romea_simulation_meta_bringup.ros_launch as simulation
 
 
 def launch_setup(context, *args, **kwargs):
 
-    wgs84_anchor = gps.get_wgs84_anchor(context)
+    wgs84_anchor = simulation.get_wgs84_anchor(context)
     simulator_config = simulation.get_simulator_configuration(context, "gazebo_classic")
 
     world = GazeboWorld(
@@ -47,6 +48,7 @@ def launch_setup(context, *args, **kwargs):
 
     gzclient = ExecuteProcess(
         cmd=['gzclient'],
+        condition=IfCondition(LaunchConfiguration("gui")),
         output='screen',
     )
 
@@ -58,7 +60,8 @@ def generate_launch_description():
     return LaunchDescription(
         [
             simulation.declare_simulation_configuration_file_path(),
-            gps.declare_wgs84_anchor_file_path(""),
+            DeclareLaunchArgument("gui", default_value="true"),
+            simulation.declare_wgs84_anchor_file_path(""),
             OpaqueFunction(function=launch_setup)
         ]
     )

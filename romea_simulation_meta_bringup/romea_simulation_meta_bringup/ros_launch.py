@@ -212,3 +212,25 @@ def generate_entity_urdf_description(context):
         ],
         on_stderr="ignore",
     ).perform(context)
+
+
+def declare_wgs84_anchor_file_path(default_value=""):
+    return common.declare_argument(
+        {
+            "name": "wgs84_anchor_file_path",
+            "description": "WGS84 anchor configuration filename",
+        },
+        default_value,
+    )
+
+
+def get_wgs84_anchor_file_path(context):
+    return LaunchConfiguration("wgs84_anchor_file_path").perform(context)
+
+
+def get_wgs84_anchor(context):
+    filename = get_wgs84_anchor_file_path(context)
+    if not filename:
+        return None
+    with open(filename) as f:
+        return yaml.safe_load(f)
